@@ -14,12 +14,32 @@
     };
 
     outputs =
-        { self, nixpkgs, ... }@inputs:
+        {
+            self,
+            nixpkgs,
+            home-manager,
+            dotfiles,
+            ...
+        }@inputs:
         {
             nixosConfigurations = {
                 minimal-with-dotfiles-in-qemu = nixpkgs.lib.nixosSystem {
-                    specialArgs = { inherit inputs; };
-                    modules = [ ./configs/minimal-with-dotfiles-in-qemu.nix ];
+                    system = "x86_64-linux";
+                    modules = [
+                        ./profiles/minimal-in-qemu.nix
+                        home-manager.nixosModules.default
+                        {
+                            nixpkgs.config.allowUnfree = true;
+                            home-manager = {
+                                useGlobalPkgs = true;
+                                useUserPackages = true;
+                                extraSpecialArgs = { inherit inputs; };
+                                users.LightJack05 = {
+                                    imports = [ dotfiles.homeModules.headless ];
+                                };
+                            };
+                        }
+                    ];
                 };
             };
         };
