@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 {
   ### Filesystems — this is what stage 1 + fstab get generated from ###
   fileSystems."/" = {

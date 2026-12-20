@@ -1,16 +1,16 @@
-{ config, pkgs, ... }:
+{ ... }:
 {
     system.stateVersion = "27.04";
 
     imports = [
-        ../boot/systemd-boot.nix
-        ../general/timezone-berlin.nix
-        ../nix/flakes.nix
-        ../virtualization/qemu-guest.nix
-        ../filesystems/basic.nix
-        ../packages/test.nix
-        ../general/sudo-without-password.nix
-        ../services/openssh.nix
-        ../users/lightjack05.nix
+        ../system/boot/systemd-boot.nix
+        ../system/time-date/timezone-berlin.nix
+        ../system/nix/flakes.nix
+        ../system/virtualization/qemu-guest.nix
+        ../system/filesystems/basic.nix
+        ../system/packages/test.nix
+        ../system/privilege-escalation/sudo-without-password.nix
+        ../services/ssh/openssh.nix
+        ../system/users/lightjack05.nix
     ];
 }

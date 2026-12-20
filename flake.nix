@@ -14,33 +14,43 @@
     };
 
     outputs =
-        {
-            self,
-            nixpkgs,
-            home-manager,
-            dotfiles,
-            ...
-        }@inputs:
-        {
-            nixosConfigurations = {
-                minimal-with-dotfiles-in-qemu = nixpkgs.lib.nixosSystem {
+        inputs:
+        let
+            mkProfile =
+                profile:
+                inputs.nixpkgs.lib.nixosSystem {
                     system = "x86_64-linux";
                     modules = [
-                        ./profiles/minimal-in-qemu.nix
-                        home-manager.nixosModules.default
+                        profile
+                    ];
+                };
+            mkDotfilesProfile =
+                profile: user: dotfilesProfile:
+                inputs.nixpkgs.lib.nixosSystem {
+                    system = "x86_64-linux";
+                    modules = [
+                        profile
+                        inputs.home-manager.nixosModules.default
                         {
                             nixpkgs.config.allowUnfree = true;
                             home-manager = {
                                 useGlobalPkgs = true;
                                 useUserPackages = true;
                                 extraSpecialArgs = { inherit inputs; };
-                                users.LightJack05 = {
-                                    imports = [ dotfiles.homeModules.headless ];
+                                users."${user}" = {
+                                    imports = [ inputs.dotfiles.homeModules."${dotfilesProfile}" ];
                                 };
                             };
                         }
                     ];
+
                 };
+        in
+        {
+            nixosConfigurations = {
+                minimal-with-dotfiles-in-qemu =
+                    mkDotfilesProfile ./profiles/minimal-in-qemu.nix "LightJack05"
+                        "headless";
             };
         };
 }

@@ -1,5 +1,4 @@
-{ config, pkgs, ... }:
-
+{ ... }:
 {
   ### Boot ###
   boot.loader.systemd-boot.enable = true;
