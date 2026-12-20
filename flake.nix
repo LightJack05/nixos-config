@@ -11,25 +11,26 @@
             url = "github:LightJack05/dotfiles/main";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        disko = {
+            url = "github:nix-community/disko";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
 
     outputs =
         inputs:
         let
             mkProfile =
-                profile:
+                modules:
                 inputs.nixpkgs.lib.nixosSystem {
                     system = "x86_64-linux";
-                    modules = [
-                        profile
-                    ];
+                    modules = modules;
                 };
             mkDotfilesProfile =
-                profile: user: dotfilesProfile:
+                modules: user: dotfilesProfile:
                 inputs.nixpkgs.lib.nixosSystem {
                     system = "x86_64-linux";
-                    modules = [
-                        profile
+                    modules = modules ++ [
                         inputs.home-manager.nixosModules.default
                         {
                             nixpkgs.config.allowUnfree = true;
@@ -45,12 +46,40 @@
                     ];
 
                 };
+            # An installer ISO that installs `installedSystem` onto a disk picked
+            # from a menu. `installedSystem` must use a disko disk layout
+            # (system/filesystems/disko-*.nix).
+            mkInstallerIso =
+                installedSystem:
+                inputs.nixpkgs.lib.nixosSystem {
+                    system = "x86_64-linux";
+                    specialArgs = {
+                        installedSystem = installedSystem;
+                    };
+                    modules = [
+                        ./installer/iso.nix
+                    ];
+                };
+
         in
         {
             nixosConfigurations = {
-                minimal-with-dotfiles-in-qemu =
-                    mkDotfilesProfile ./profiles/minimal-in-qemu.nix "LightJack05"
-                        "headless";
+                minimal-with-dotfiles = mkDotfilesProfile [
+                    ./profiles/minimal.nix
+                    ./hardware/disk-layouts/basic/default.nix
+                    ./hardware/configs/qemu-guest.nix
+                    ./hardware/configs/generic-pc.nix
+                ] "LightJack05" "headless";
+
+                minimal-with-dotfiles-installed = mkDotfilesProfile [
+                    ./profiles/minimal.nix
+                    ./hardware/disk-layouts/disko/basic-ext4.nix
+                    ./hardware/configs/qemu-guest.nix
+                    ./hardware/configs/generic-pc.nix
+                    inputs.disko.nixosModules.disko
+                ] "LightJack05" "headless";
+
+                minimal-with-dotfiles-installer = mkInstallerIso inputs.self.outputs.nixosConfigurations.minimal-with-dotfiles-installed;
             };
         };
 }
