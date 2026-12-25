@@ -15,6 +15,10 @@
             url = "github:nix-community/disko";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        butze = {
+            url = "github:LightJack05/butze";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
 
     outputs =
@@ -78,6 +82,11 @@
                     ./hardware/configs/generic-pc.nix
                     inputs.disko.nixosModules.disko
                 ] "LightJack05" "headless";
+
+                butze-minimal = mkDotfilesProfile [
+                    ./profiles/butze-base.nix
+                    inputs.butze.nixosModules.butze
+                ] "LightJack05" "butze";
 
                 minimal-with-dotfiles-installer = mkInstallerIso inputs.self.outputs.nixosConfigurations.minimal-with-dotfiles-installed;
             };
